@@ -1,0 +1,30 @@
+{
+  "environment": "local",
+  "azure": {
+    "subscriptionId": "00000000-0000-0000-0000-000000000000",
+    "resourceGroupName": "rg-achlab-dev-centralus",
+    "storageAccountName": "stachlabdev0001",
+    "keyVaultName": "kv-achlab-dev-centralus"
+  },
+  "sftp": {
+    "host": "localhost",
+    "port": 2222,
+    "usernameSecretName": "sftp-username",
+    "passwordSecretName": "sftp-password",
+    "remoteInboundDir": "/upload/inbound",
+    "remoteOutboundDir": "/upload/outbound",
+    "remoteArchiveDir": "/upload/archive",
+    "remoteErrorDir": "/upload/error"
+  },
+  "localPaths": {
+    "outbound": "./sample-data/outbound",
+    "inbound": "./sample-data/inbound",
+    "archive": "./sample-data/archive",
+    "error": "./sample-data/error"
+  },
+  "fileMasks": [
+    "*.ach",
+    "*.txt",
+    "*.xml"
+  ]
+}

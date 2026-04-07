@@ -1,0 +1,101 @@
+services:
+  sftp-client-runner:
+    image: mcr.microsoft.com/powershell:lts-7.4-ubuntu-22.04
+    container_name: sftp-client-runner
+    working_dir: /workspace
+    command:
+      - pwsh
+      - -NoLogo
+      - -Command
+      - |
+        while ($$true) {
+          Start-Sleep -Seconds 3600
+        }
+    environment:
+      LAB_ENVIRONMENT: local
+      IAC_APPROACH: terraform
+      KEY_VAULT_AUTH_MODE: env
+      SFTP_HOST: local-sftp-server
+      SFTP_PORT: 22
+      LOCAL_OUTBOUND_DIR: /workspace/sample-data/outbound
+      LOCAL_INBOUND_DIR: /workspace/sample-data/inbound
+      LOCAL_ARCHIVE_DIR: /workspace/sample-data/archive
+      LOCAL_ERROR_DIR: /workspace/sample-data/error
+      REMOTE_INBOUND_DIR: /upload/inbound
+      REMOTE_OUTBOUND_DIR: /upload/outbound
+      REMOTE_ARCHIVE_DIR: /upload/archive
+      REMOTE_ERROR_DIR: /upload/error
+    volumes:
+      - ./:/workspace
+      - ./sample-data/outbound:/workspace/sample-data/outbound
+      - ./sample-data/inbound:/workspace/sample-data/inbound
+      - ./sample-data/archive:/workspace/sample-data/archive
+      - ./sample-data/error:/workspace/sample-data/error
+      - ./config:/workspace/config
+      - ./scripts:/workspace/scripts
+      - ./iac:/workspace/iac
+    stdin_open: true
+    tty: true
+    depends_on:
+      local-sftp-server:
+        condition: service_started
+        required: false
+      azurite:
+        condition: service_started
+        required: false
+
+  file-generator:
+    image: mcr.microsoft.com/powershell:lts-7.4-ubuntu-22.04
+    container_name: file-generator
+    working_dir: /workspace
+    command:
+      - pwsh
+      - -NoLogo
+      - -Command
+      - |
+        while ($$true) {
+          Start-Sleep -Seconds 3600
+        }
+    environment:
+      OUTPUT_DIR: /workspace/sample-data/outbound
+      FILE_PREFIX_ACH: payments
+      FILE_PREFIX_TXT: returns
+      FILE_PREFIX_XML: partner_status
+    volumes:
+      - ./:/workspace
+      - ./sample-data/outbound:/workspace/sample-data/outbound
+      - ./scripts:/workspace/scripts
+    stdin_open: true
+    tty: true
+
+  local-sftp-server:
+    image: atmoz/sftp:latest
+    container_name: local-sftp-server
+    profiles:
+      - local-sftp
+    ports:
+      - "2222:22"
+    command: demo:demo:::upload
+    volumes:
+      - ./sample-data/remote:/home/demo/upload
+
+  azurite:
+    image: mcr.microsoft.com/azure-storage/azurite:latest
+    container_name: azurite
+    profiles:
+      - azurite
+    command:
+      - azurite
+      - --blobHost
+      - 0.0.0.0
+      - --location
+      - /data
+      - --debug
+      - /data/debug.log
+    ports:
+      - "10000:10000"
+    volumes:
+      - azurite-data:/data
+
+volumes:
+  azurite-data:
